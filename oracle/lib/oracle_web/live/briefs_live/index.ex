@@ -21,7 +21,7 @@ defmodule OracleWeb.BriefsLive.Index do
       <.header>Intelligence Briefs</.header>
 
       <div class="space-y-3">
-        <div :for={brief <- @briefs} class="collapse collapse-arrow card bg-base-200">
+        <div :for={brief <- @briefs} class="collapse bg-base-200">
           <input type="checkbox" />
           <div class="collapse-title p-4">
             <div class="flex justify-between items-start">
