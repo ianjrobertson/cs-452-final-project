@@ -4,7 +4,7 @@ defmodule Oracle.Agents.SynthesisAgent do
 
   @behaviour Oracle.Engine.SynthesisAgent
 
-  @poll_interval :timer.minutes(2)
+  @poll_interval :timer.minutes(10)
   @cooldown_minutes 2
 
   @system_prompt """
