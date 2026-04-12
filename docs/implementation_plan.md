@@ -239,18 +239,18 @@ CREATE INDEX market_signals_market_score ON market_signals(market_id, relevance_
 - Fan-out scoring against all active markets, same as global agents
 - Handle missing `url` on text posts — fallback to `https://news.ycombinator.com/item?id={objectID}`
 
-### 3.3 EconomicAgent — FRED API (global, static)
+### 3.3 EconomicAgent — FRED API (global, static) — DONE
 
-**New file:** `oracle/lib/oracle/agents/economic_agent.ex`
+**File:** `oracle/lib/oracle/agents/economic_agent.ex`
 - Series: FEDFUNDS, CPIAUCSL, UNRATE, GDP, DGS10, DEXUSEU
 - 1-hour poll interval
 - Change detection: only emit signal when value differs from last poll
-- Overrides `handle_info(:poll)` to access `last_values` in state
+- Overrides `init/1` and `handle_info(:poll)` to track `last_values` in state
 - Economic signals are likely relevant to fewer markets — fan-out scoring naturally handles this
 
-### 3.4 CongressAgent — Congress.gov API (global, static)
+### 3.4 CongressAgent — Congress.gov API (global, static) — DONE
 
-**New file:** `oracle/lib/oracle/agents/congress_agent.ex`
+**File:** `oracle/lib/oracle/agents/congress_agent.ex`
 - **Global static** — started in GlobalSupervisor, fetches all recent bills and fan-out scores against active markets
 - Tracks bills and latest actions via Congress.gov API (free API key required)
 - 30-min poll interval (Congress data doesn't move fast)
@@ -279,13 +279,15 @@ CREATE INDEX market_signals_market_score ON market_signals(market_id, relevance_
 - Tracks `last_brief_generated_at` in GenServer state, enforces 10-min cooldown
 - Registered via `{:via, Registry, {Oracle.AgentRegistry, {SynthesisAgent, market_id}}}`
 
-### 3.7 BlueskyAgent — AT Protocol search (dynamic, by category) — STRETCH
+### 3.7 BlueskyAgent — AT Protocol search (dynamic, by category) — DONE
 
-**New file:** `oracle/lib/oracle/agents/bluesky_agent.ex`
+**File:** `oracle/lib/oracle/agents/bluesky_agent.ex`
 - **Dynamic** — same pattern as HackerNewsAgent/GdeltAgent, parameterized by category
-- Uses Bluesky public API: `GET https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=QUERY&limit=25`
-- No auth required for public search endpoint
+- Uses Bluesky API: `GET https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=QUERY&limit=25`
+- No auth required for search endpoint
 - 10-min poll interval
+- Constructs web URLs from AT Protocol URIs (`at://did/app.bsky.feed.post/rkey` → `bsky.app/profile/handle/post/rkey`)
+- Uses full post text as `relevance_context`
 - Registered via `{:via, Registry, {Oracle.AgentRegistry, {BlueskyAgent, category}}}`
 
 ### 3.8 Agent garbage collection
@@ -313,16 +315,14 @@ CREATE INDEX market_signals_market_score ON market_signals(market_id, relevance_
 ```
 Phase 1: Market schema fix -> Oracle.HTTP -> PolymarketClient -> PolymarketAgent -> sup tree -> tests
 Phase 2: Signal migration (join table) -> Behaviours -> Base macro (with fan-out) -> Embeddings -> GlobalSupervisor + DynamicSupervisor -> DynamicAgents module -> subscription lifecycle -> Categories module
-Phase 3: GdeltAgent ✓ -> SynthesisAgent ✓ -> HackerNewsAgent ✓ -> EconomicAgent -> CongressAgent -> LLM module -> [fallback: NewsAgent RSS] -> [stretch: BlueskyAgent, CLOBAgent]
+Phase 3: GdeltAgent ✓ -> SynthesisAgent ✓ -> HackerNewsAgent ✓ -> EconomicAgent ✓ -> CongressAgent ✓ -> LLM module ✓ -> BlueskyAgent ✓ -> [fallback: NewsAgent RSS] -> [stretch: CLOBAgent]
 ```
 
 ## Next steps
 
-1. **EconomicAgent** — global static agent, FRED API. Change detection pattern (only emit when value changes). Override `init/1` and `handle_info(:poll)` for `last_values` state tracking.
-2. **CongressAgent** — global static agent, Congress.gov API. Fetch recent bills, fan-out score against active markets.
-3. **Category agent cleanup on unsubscribe** — `stop_market_agents/1` only stops SynthesisAgent. Need to check if any other markets in the same category still have subscribers before stopping GdeltAgent/HackerNewsAgent.
-4. **Wire GlobalSupervisor** — add EconomicAgent and CongressAgent as static children.
-5. **Tests** — agent tests with mocked HTTP, categories classification tests.
+1. **Category agent cleanup on unsubscribe** — `stop_market_agents/1` only stops SynthesisAgent. Need to check if any other markets in the same category still have subscribers before stopping GdeltAgent/HackerNewsAgent/BlueskyAgent.
+2. **Tests** — agent tests with mocked HTTP, categories classification tests.
+3. **CLOBAgent** — stretch goal, per-market Polymarket order book monitoring.
 
 ## Verification
 
