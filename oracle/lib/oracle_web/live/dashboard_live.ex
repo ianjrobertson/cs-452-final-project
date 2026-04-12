@@ -56,7 +56,7 @@ defmodule OracleWeb.DashboardLive do
                 Brief: {String.slice(item.brief.title || item.brief.content, 0..40)}...
               </span>
               <span :if={!item.brief}>No briefs yet</span>
-              <span :if={item.new_signals > 0} class="badge badge-xs badge-primary">{item.new_signals} new</span>
+              <span :if={item.new_signals > 0} class="badge badge-md badge-primary">{item.new_signals}+</span>
             </div>
           </div>
         </.link>
