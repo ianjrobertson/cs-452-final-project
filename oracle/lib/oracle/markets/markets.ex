@@ -87,6 +87,7 @@ defmodule Oracle.Markets do
 
   defp stop_market_agents(market) do
     alias Oracle.Agents.DynamicAgents
+    alias Oracle.Agents.BlueskyAgent
     alias Oracle.Agents.GdeltAgent
     alias Oracle.Agents.HackerNewsAgent
     alias Oracle.Agents.SynthesisAgent
@@ -99,6 +100,7 @@ defmodule Oracle.Markets do
       unless markets_in_category?(category) do
         DynamicAgents.stop_agent(GdeltAgent, category)
         DynamicAgents.stop_agent(HackerNewsAgent, category)
+        DynamicAgents.stop_agent(BlueskyAgent, category)
       end
     end
   end
@@ -180,6 +182,11 @@ defmodule Oracle.Markets do
     |> select([m], m.category)
     |> distinct(true)
     |> Repo.all()
+  end
+
+  def restore_dynamic_agents do
+    active_market_embeddings()
+    |> Enum.each(&spawn_market_agents/1)
   end
 
   def active_market_embeddings() do

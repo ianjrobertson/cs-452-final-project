@@ -21,6 +21,7 @@ defmodule Oracle.Application do
         [
           {Registry, keys: :unique, name: Oracle.AgentRegistry},
           {DynamicSupervisor, name: Oracle.Agents.DynamicSupervisor, strategy: :one_for_one},
+          {Task, fn -> Oracle.Markets.restore_dynamic_agents() end},
           OracleWeb.Endpoint
         ]
 
