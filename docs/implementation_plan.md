@@ -290,12 +290,13 @@ CREATE INDEX market_signals_market_score ON market_signals(market_id, relevance_
 - Uses full post text as `relevance_context`
 - Registered via `{:via, Registry, {Oracle.AgentRegistry, {BlueskyAgent, category}}}`
 
-### 3.8 Agent garbage collection
+### 3.8 Agent garbage collection — DONE
 
-- On unsubscribe (or periodically), check which dynamic category agents (GdeltAgent, HackerNewsAgent) are still needed by at least one active market subscription
-- Stop orphaned category agents that no longer serve any subscribed market
-- `stop_market_agents/1` currently only stops SynthesisAgent (per-market) — category agents are shared and need this sweep to clean up
-- Could run as a periodic task or be triggered on every unsubscribe after the subscriber count check
+- `stop_market_agents/1` now stops all dynamic agents on unsubscribe when no subscribers remain:
+  - SynthesisAgent (per-market) — always stopped when market has zero subscribers
+  - GdeltAgent, HackerNewsAgent, BlueskyAgent (per-category) — stopped when no subscribed markets in that category remain
+- Checked via `markets_in_category?/1` query (joins markets with subscriptions)
+- Dynamic agents are also restored on app startup via `Oracle.Markets.restore_dynamic_agents/0`, called from a one-shot `Task` in `application.ex` after `DynamicSupervisor` is ready
 
 ### 3.9 LLM module — DONE
 
@@ -320,9 +321,9 @@ Phase 3: GdeltAgent ✓ -> SynthesisAgent ✓ -> HackerNewsAgent ✓ -> Economic
 
 ## Next steps
 
-1. **Category agent cleanup on unsubscribe** — `stop_market_agents/1` only stops SynthesisAgent. Need to check if any other markets in the same category still have subscribers before stopping GdeltAgent/HackerNewsAgent/BlueskyAgent.
-2. **Tests** — agent tests with mocked HTTP, categories classification tests.
-3. **CLOBAgent** — stretch goal, per-market Polymarket order book monitoring.
+1. **Tests** — agent tests with mocked HTTP, categories classification tests.
+2. **CLOBAgent** — stretch goal, per-market Polymarket order book monitoring.
+3. **Deploy** — ready for initial deployment.
 
 ## Verification
 
