@@ -35,39 +35,31 @@ defmodule OracleWeb.Layouts do
 
   def app(assigns) do
     ~H"""
-    <header class="navbar px-4 sm:px-6 lg:px-8">
-      <div class="flex-1">
-        <a href="/" class="flex-1 flex w-fit items-center gap-2">
-          <img src={~p"/images/logo.svg"} width="36" />
-          <span class="text-sm font-semibold">v{Application.spec(:phoenix, :vsn)}</span>
-        </a>
-      </div>
-      <div class="flex-none">
-        <ul class="flex flex-column px-1 space-x-4 items-center">
-          <li>
-            <a href="https://phoenixframework.org/" class="btn btn-ghost">Website</a>
-          </li>
-          <li>
-            <a href="https://github.com/phoenixframework/phoenix" class="btn btn-ghost">GitHub</a>
-          </li>
-          <li>
-            <.theme_toggle />
-          </li>
-          <li>
-            <a href="https://hexdocs.pm/phoenix/overview.html" class="btn btn-primary">
-              Get Started <span aria-hidden="true">&rarr;</span>
-            </a>
-          </li>
+    <div class="flex h-screen bg-base-300">
+      <aside class="w-56 bg-base-200 border-r border-base-300 flex flex-col">
+        <div class="p-4 border-b border-base-300">
+          <h1 class="text-lg font-bold font-mono tracking-wider text-primary">ORACLE</h1>
+          <p class="text-xs text-base-content/50 font-mono">Market Intelligence</p>
+        </div>
+        <ul class="menu menu-sm flex-1 p-2 font-mono">
+          <li><.link navigate={~p"/dashboard"}><.icon name="hero-squares-2x2" class="size-4" /> Dashboard</.link></li>
+          <li><.link navigate={~p"/markets"}><.icon name="hero-chart-bar" class="size-4" /> Markets</.link></li>
+          <li><.link navigate={~p"/briefs"}><.icon name="hero-document-text" class="size-4" /> Briefs</.link></li>
+          <li><.link navigate={~p"/signals"}><.icon name="hero-bolt" class="size-4" /> Signals</.link></li>
+          <li><.link navigate={~p"/system"}><.icon name="hero-cpu-chip" class="size-4" /> System</.link></li>
         </ul>
-      </div>
-    </header>
-
-    <main class="px-4 py-20 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-2xl space-y-4">
+        <div :if={@current_scope} class="border-t border-base-300 p-2">
+          <ul class="menu menu-sm font-mono text-xs text-base-content/60">
+            <li class="menu-title truncate">{@current_scope.users.email}</li>
+            <li><.link href={~p"/users/settings"}>Settings</.link></li>
+            <li><.link href={~p"/users/log-out"} method="delete">Log out</.link></li>
+          </ul>
+        </div>
+      </aside>
+      <main class="flex-1 overflow-auto p-6">
         {render_slot(@inner_block)}
-      </div>
-    </main>
-
+      </main>
+    </div>
     <.flash_group flash={@flash} />
     """
   end
@@ -122,31 +114,29 @@ defmodule OracleWeb.Layouts do
   """
   def theme_toggle(assigns) do
     ~H"""
-    <div class="card relative flex flex-row items-center border-2 border-base-300 bg-base-300 rounded-full">
-      <div class="absolute w-1/3 h-full rounded-full border-1 border-base-200 bg-base-100 brightness-200 left-0 [[data-theme=light]_&]:left-1/3 [[data-theme=dark]_&]:left-2/3 transition-[left]" />
-
+    <div class="join rounded-full bg-base-300">
       <button
-        class="flex p-2 cursor-pointer w-1/3"
+        class="join-item btn btn-xs btn-ghost"
         phx-click={JS.dispatch("phx:set-theme")}
         data-phx-theme="system"
       >
-        <.icon name="hero-computer-desktop-micro" class="size-4 opacity-75 hover:opacity-100" />
+        <.icon name="hero-computer-desktop-micro" class="size-4" />
       </button>
 
       <button
-        class="flex p-2 cursor-pointer w-1/3"
+        class="join-item btn btn-xs btn-ghost"
         phx-click={JS.dispatch("phx:set-theme")}
         data-phx-theme="light"
       >
-        <.icon name="hero-sun-micro" class="size-4 opacity-75 hover:opacity-100" />
+        <.icon name="hero-sun-micro" class="size-4" />
       </button>
 
       <button
-        class="flex p-2 cursor-pointer w-1/3"
+        class="join-item btn btn-xs btn-ghost"
         phx-click={JS.dispatch("phx:set-theme")}
         data-phx-theme="dark"
       >
-        <.icon name="hero-moon-micro" class="size-4 opacity-75 hover:opacity-100" />
+        <.icon name="hero-moon-micro" class="size-4" />
       </button>
     </div>
     """
