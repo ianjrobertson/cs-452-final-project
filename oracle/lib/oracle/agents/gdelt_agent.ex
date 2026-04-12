@@ -36,15 +36,19 @@ defmodule Oracle.Agents.GdeltAgent do
   end
 
   defp parse_response(articles) do
-    {:ok,
-     Enum.map(articles, fn article ->
-       %{
-         source: :news,
-         source_url: article["url"],
-         title: article["title"],
-         content: article["title"]
-       }
-     end)}
+    signals =
+      articles
+      |> Enum.filter(fn article -> article["title"] && article["title"] != "" end)
+      |> Enum.map(fn article ->
+        %{
+          source: :news,
+          source_url: article["url"],
+          title: article["title"],
+          content: article["title"]
+        }
+      end)
+
+    {:ok, signals}
   end
 
   # hardcoded search terms — could make dynamic via cosine similarity in the future

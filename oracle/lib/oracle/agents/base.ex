@@ -47,8 +47,15 @@ defmodule Oracle.Agents.Base do
           |> Enum.chunk_every(100)
           |> Enum.flat_map(fn batch ->
             texts = Enum.map(batch, &relevance_context/1)
-            {:ok, embeddings} = Oracle.Engine.Embeddings.embed_batch(texts)
-            Enum.zip(batch, embeddings)
+
+            case Oracle.Engine.Embeddings.embed_batch(texts) do
+              {:ok, embeddings} ->
+                Enum.zip(batch, embeddings)
+
+              {:error, reason} ->
+                Logger.warning("Embedding batch failed, skipping #{length(batch)} signals: #{inspect(reason)}")
+                []
+            end
           end)
 
         # 2. Load all markets that have subscriptions + embeddings
