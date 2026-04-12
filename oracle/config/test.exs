@@ -40,4 +40,5 @@ config :phoenix_live_view,
   enable_expensive_runtime_checks: true
 
 config :oracle,
-  :start_polymarket_agent, false
+  start_polymarket_agent: false,
+  start_global_agent: false

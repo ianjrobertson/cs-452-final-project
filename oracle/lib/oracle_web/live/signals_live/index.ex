@@ -81,5 +81,6 @@ defmodule OracleWeb.SignalsLive.Index do
   defp source_badge(:economic), do: "badge-warning"
   defp source_badge(:hacker_news), do: "badge-accent"
   defp source_badge(:congress), do: "badge-secondary"
+  defp source_badge(:bluesky), do: "badge-primary"
   defp source_badge(_), do: "badge-ghost"
 end

@@ -49,7 +49,7 @@ defmodule Oracle.Markets do
 
   defp spawn_market_agents(market) do
     alias Oracle.Agents.DynamicAgents
-    alias Oracle.Agents.DynamicAgents
+    alias Oracle.Agents.BlueskyAgent
     alias Oracle.Agents.GdeltAgent
     alias Oracle.Agents.HackerNewsAgent
     alias Oracle.Agents.SynthesisAgent
@@ -66,6 +66,10 @@ defmodule Oracle.Markets do
 
     unless DynamicAgents.agent_running?(HackerNewsAgent, category) do
       DynamicAgents.start_agent(HackerNewsAgent, category: category)
+    end
+
+    unless DynamicAgents.agent_running?(BlueskyAgent, category) do
+      DynamicAgents.start_agent(BlueskyAgent, category: category)
     end
   end
 

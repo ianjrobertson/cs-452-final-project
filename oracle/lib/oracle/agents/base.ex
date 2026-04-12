@@ -25,12 +25,14 @@ defmodule Oracle.Agents.Base do
             process_signals(signals)
 
           {:error, reason} ->
-            Logger.warning("An error occured processing signals: #{reason}")
+            Logger.warning("An error occured processing signals: #{inspect(reason)}")
         end
 
         schedule_work(poll_interval())
         {:noreply, state}
       end
+
+      defoverridable(handle_info: 2)
 
       defp schedule_work(duration) do
         Process.send_after(self(), :poll, duration)

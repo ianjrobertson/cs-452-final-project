@@ -226,7 +226,7 @@ CREATE INDEX market_signals_market_score ON market_signals(market_id, relevance_
 - Deduplicate by URL in agent state (`seen_urls` MapSet)
 - Requires `Oracle.HTTP` to support raw (non-JSON) responses — add `get_raw/2`
 
-### 3.2 HackerNewsAgent — Algolia search (dynamic, by category)
+### 3.2 HackerNewsAgent — Algolia search (dynamic, by category) — DONE
 
 **New file:** `oracle/lib/oracle/agents/hacker_news_agent.ex`
 - **Dynamic** — each instance is parameterized by a `category` (e.g., `:finance`, `:politics`, `:tech`, `:crypto`)
@@ -313,17 +313,16 @@ CREATE INDEX market_signals_market_score ON market_signals(market_id, relevance_
 ```
 Phase 1: Market schema fix -> Oracle.HTTP -> PolymarketClient -> PolymarketAgent -> sup tree -> tests
 Phase 2: Signal migration (join table) -> Behaviours -> Base macro (with fan-out) -> Embeddings -> GlobalSupervisor + DynamicSupervisor -> DynamicAgents module -> subscription lifecycle -> Categories module
-Phase 3: GdeltAgent ✓ -> SynthesisAgent ✓ -> HackerNewsAgent -> EconomicAgent -> CongressAgent -> LLM module -> [fallback: NewsAgent RSS] -> [stretch: BlueskyAgent, CLOBAgent]
+Phase 3: GdeltAgent ✓ -> SynthesisAgent ✓ -> HackerNewsAgent ✓ -> EconomicAgent -> CongressAgent -> LLM module -> [fallback: NewsAgent RSS] -> [stretch: BlueskyAgent, CLOBAgent]
 ```
 
 ## Next steps
 
-1. **HackerNewsAgent** — next dynamic agent. Same pattern as GdeltAgent: `use Oracle.Agents.Base`, override `start_link/1` for Registry, implement `fetch/1` with HN Algolia API. Map categories to search query strings internally.
-2. **EconomicAgent** — global static agent, FRED API. Change detection pattern (only emit when value changes). Override `init/1` and `handle_info(:poll)` for `last_values` state tracking.
-3. **CongressAgent** — global static agent, Congress.gov API. Fetch recent bills, fan-out score against active markets.
-4. **Category agent cleanup on unsubscribe** — `stop_market_agents/1` only stops SynthesisAgent. Need to check if any other markets in the same category still have subscribers before stopping GdeltAgent/HackerNewsAgent.
-5. **Wire GlobalSupervisor** — add EconomicAgent and CongressAgent as static children.
-6. **Tests** — agent tests with mocked HTTP, categories classification tests.
+1. **EconomicAgent** — global static agent, FRED API. Change detection pattern (only emit when value changes). Override `init/1` and `handle_info(:poll)` for `last_values` state tracking.
+2. **CongressAgent** — global static agent, Congress.gov API. Fetch recent bills, fan-out score against active markets.
+3. **Category agent cleanup on unsubscribe** — `stop_market_agents/1` only stops SynthesisAgent. Need to check if any other markets in the same category still have subscribers before stopping GdeltAgent/HackerNewsAgent.
+4. **Wire GlobalSupervisor** — add EconomicAgent and CongressAgent as static children.
+5. **Tests** — agent tests with mocked HTTP, categories classification tests.
 
 ## Verification
 
