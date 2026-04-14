@@ -31,8 +31,17 @@ Oracle subscribes to active Polymarket prediction markets and runs a swarm of OT
 ---
 
 ## Demo
-
+### Subscribe to a market
 ![Demo Gif](/docs/images/demo-1.gif)
+
+### Spawn Dynamic Agents
+![Demo Gif](/docs/images/demo-2.gif)
+
+### Classify Signals
+![Demo Gif](/docs/images/demo-3.gif)
+
+### Generate Update Briefs
+![Demo Gif](/docs/images/demo-4.gif)
 
 ---
 
