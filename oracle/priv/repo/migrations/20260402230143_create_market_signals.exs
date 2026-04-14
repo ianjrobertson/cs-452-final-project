@@ -12,13 +12,5 @@ defmodule Oracle.Repo.Migrations.CreateMarketSignals do
 
     create unique_index(:market_signals, [:market_id, :signal_id])
     create index(:market_signals, [:market_id, :relevance_score])
-
-    drop index(:signals, [:market_id])
-    drop index(:signals, [:market_id, :relevance_score])
-
-    alter table(:signals) do
-      remove :market_id
-      remove :relevance_score
-    end
   end
 end

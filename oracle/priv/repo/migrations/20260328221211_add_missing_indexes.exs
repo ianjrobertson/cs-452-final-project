@@ -2,7 +2,6 @@ defmodule Oracle.Repo.Migrations.AddMissingIndexes do
   use Ecto.Migration
 
   def change do
-    create index(:signals, [:market_id, :inserted_at])
     create index(:briefs, [:market_id, :inserted_at])
 
     execute(
