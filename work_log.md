@@ -19,5 +19,5 @@
 |4/8/2026            |Claude made a crappy UI. Testing subscribe, getting signals. HackerNews agent                          |2       |
 |4/9/2026            | Fix crappy UI and a lot of bugs                          |3       |
 |4/11/2026            |Make FRED, Congress, Bluesky agents. Fix bugs                           |2       |
-|            |                           |       |
-| **Total**  |                           | **41** |
+|4/14/2026            |Try deploying, and update README with demo and learnings                           | 4       |
+| **Total**  |                           | **45** |
