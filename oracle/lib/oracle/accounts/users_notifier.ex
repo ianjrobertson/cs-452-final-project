@@ -6,10 +6,12 @@ defmodule Oracle.Accounts.UsersNotifier do
 
   # Delivers the email using the application mailer.
   defp deliver(recipient, subject, body) do
+    from_address = Application.get_env(:oracle, :mail_from, "contact@example.com")
+
     email =
       new()
       |> to(recipient)
-      |> from({"Oracle", "contact@example.com"})
+      |> from({"Oracle", from_address})
       |> subject(subject)
       |> text_body(body)
 
