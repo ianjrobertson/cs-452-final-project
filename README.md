@@ -32,8 +32,7 @@ Oracle subscribes to active Polymarket prediction markets and runs a swarm of OT
 
 ## Demo
 
-<!-- TODO: Add demo video link or embedded GIF -->
-*Demo video / GIF goes here.*
+![Demo Gif](/docs/images/demo-1.gif)
 
 ---
 
@@ -50,7 +49,7 @@ Oracle subscribes to active Polymarket prediction markets and runs a swarm of OT
 Oracle integrates AI in two places:
 
 - **Embeddings (OpenAI `text-embedding-3-small`)** — every market question and every ingested signal is embedded into a 1536-dim vector. Relevance scoring is cosine similarity against `markets.question_embedding`, stored in pgvector.
-- **LLM synthesis** — *TBD: which model, prompt structure, what the brief contains.*
+- **LLM synthesis** — I used `gpt-4o` to make a synthesis of the top signals over a relevance threshold and pass in the signals and the curent market probability. This is pretty cheap and stays grounded in the signals. 
 
 ---
 
