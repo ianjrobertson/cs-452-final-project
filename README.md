@@ -2,129 +2,142 @@
 
 **AI-powered open-source intelligence aggregation for Polymarket prediction markets.**
 
-Oracle lets you subscribe to any active Polymarket prediction market and immediately spin up a dedicated team of AI agents that continuously monitor news, Reddit, economic data, and social media for relevant signals — then synthesizes everything into a live intelligence brief on a real-time dashboard.
+## Project summary
+
+Oracle subscribes to active Polymarket prediction markets and runs a swarm of OTP-supervised agents that continuously ingest OSINT (news, GDELT, Hacker News, FRED economic data, Congress.gov), score each signal for relevance against every active market via embedding cosine similarity, and synthesizes the highest-scoring signals into per-market AI intelligence briefs delivered through a real-time Phoenix LiveView dashboard.
 
 ---
 
-## The problem
+## Diagrams
 
-Retail participants in prediction markets face an information asymmetry problem. Sophisticated traders have teams of analysts and automated tools monitoring signals around the clock. Individual traders do not. Market probabilities often shift before most participants have even seen the underlying news that caused the move.
+### System architecture
 
-There is no existing tool that connects directly to Polymarket's market structure, automatically identifies and aggregates relevant OSINT for a specific market, and delivers synthesized intelligence in real time.
-
-## How it works
-
-1. A user subscribes to an active Polymarket market (e.g. *"Will the Fed cut rates in June 2026?"*)
-2. Oracle parses the market question and spawns a set of specialized polling agents — one per data source
-3. Each agent continuously fetches signals from its source (news RSS, Reddit, FRED economic data, etc.)
-4. Incoming signals are embedded via OpenAI and scored for relevance against the market question using cosine similarity
-5. A synthesis agent periodically collects the highest-scoring signals and generates an AI intelligence brief via LLM
-6. The brief, signals, and probability history are pushed to a live Phoenix LiveView dashboard via PubSub
-
----
-
-## System architecture
-
-Each subscribed market gets its own OTP supervision subtree. Agents are independent GenServers — if one crashes, it restarts without affecting siblings. The architecture is designed so adding a new data source is just implementing a behaviour and dropping it into the supervision tree.
-
-<!-- Replace with your architecture diagram -->
 ![System architecture diagram](./docs/images/system.png)
 
-*See [DESIGN.md](./docs/DESIGN.md) for full agent behaviour contracts, supervision tree structure, and error handling strategy.*
-
----
-
-## Data model (ERD)
-
-The core data model has six tables. `markets` is the central entity — signals, briefs, probability history, and user subscriptions all radiate from it. Signals store their embedding vectors (1536-dim via OpenAI `text-embedding-3-small`) for relevance scoring at ingest time via pgvector.
+### Data model (ERD)
 
 ![ERD](./docs/images/ERD.png)
 
 | Table | Purpose |
 |---|---|
 | `markets` | Polymarket market metadata, current probability, question embedding |
-| `signals` | Every ingested OSINT signal, normalized across sources, with embedding + relevance score |
-| `briefs` | Periodically generated AI synthesis for a market |
+| `signals` | Every ingested OSINT signal, normalized across sources, with embedding vector |
+| `market_signals` | Join table — same signal scored independently against each market |
+| `briefs` | LLM-generated intelligence briefs (JSONB `key_signals`) |
 | `probability_history` | Time-series log of Polymarket probability for charting |
 | `user_subscriptions` | Tracks which users are watching which markets, with alert thresholds |
 | `users` | User accounts and authentication |
 
 ---
 
-## Tech stack
+## Demo
 
-| Layer | Technology | Why |
-|---|---|---|
-| Application | **Elixir / OTP** | Agent swarm maps directly to supervision trees and GenServers. Fault tolerance is built in. |
-| Web framework | **Phoenix LiveView** | Real-time dashboard pushed via PubSub. No client-side polling. |
-| Primary database | **Postgres + pgvector** | Persistent store for signals, markets, briefs. pgvector enables semantic similarity search. |
-| Cache | **Redis** | Hot cache for latest briefs and signals per market. Reduces DB read load. |
-| Embeddings | **OpenAI text-embedding-3-small** | $0.02/M tokens. Batch embedding calls for efficiency. |
-| LLM synthesis | **Claude / OpenAI** | Generates structured intelligence briefs from scored signals. |
+<!-- TODO: Add demo video link or embedded GIF -->
+*Demo video / GIF goes here.*
 
 ---
+
+## What I learned
+
+1. My main goal for this project was to learn Elixir. I avoided letting agents write the code, and wrote most of it by hand, until I had made the majority of the agents. I'm not a master yet, but I understand Elixir much more now. I have experience building in Laravel, and I found that Laravel + Livewire is a pretty close approximation to Phoenix + LiveView, so the learning curve wasn't crazy coming in. 
+2. One of the other major concepts I learned was OTP principles like GenServers, agents, and supervision. My favorite part about the app is subscrbing to a question, and seeing a group of agents spin up automatically. OTP is such a cool feature of Erlang and Elixir and I was surpised how easy it is to build some pretty sophisticated supervision trees that would be a huge pain in node or python. 
+3. I really liked following the data modeling end-to-end. Starting with designing the ERD, and then working with Ecto to make an application layer for the data was really helpful and interesting. I also learned a lot about using Postgres in production while tryig to figure out the database urls and SSL for the connections. 
+
+---
+
+## AI integration
+
+Oracle integrates AI in two places:
+
+- **Embeddings (OpenAI `text-embedding-3-small`)** — every market question and every ingested signal is embedded into a 1536-dim vector. Relevance scoring is cosine similarity against `markets.question_embedding`, stored in pgvector.
+- **LLM synthesis** — *TBD: which model, prompt structure, what the brief contains.*
+
+---
+
+## How I used AI to build this project
+
+I used Claude in several ways:
+
+#### Claude.ai project
+I used the project feature in the claude web app to create a context aware base for desinging architechture. This was really helpful in keeping all my relevant documents in one place, since the project uses RAG to answer questions about your project.
+
+One of the biggest issues I ran into was syncing context across the web project and my local claude.md context. They don't have a feature like this right now, but If I was going to build something else, it would be to sync context between projects and claude.md. I prefer the web interface for planning, and it helps think through things, while Claude Code just wants to start building. 
+
+#### Claude Code
+This was my primary driver for building the project. I primarily used claude as a tutor instead of having it write all of the code for me. I built the majority of the project by hand while asking claude code syntax and conceptual questions while trying to learn Elixir. When I got to the last couple agents I had claude right them however. 
+
+---
+
+## Why this project is interesting to me
+
+I am not very into gambling, and I primarily started this project because I was interested in how oil prices were being impacted by the war in Iran. I thought Polymarket provides a good way to aggregate and access economic events, and it was a good starting place, and has a good API. 
+
+Also I wanted to learn Elixir and tried to find a project where the fan out and horizontal concurrency of the langauge would be effective. Research agents fit that pretty well. I want to keep going with this project and ditch polymarket, and just let users put their own questions that spawn a research swarm. I also want to make the project more agentic by having agents make decisions based on what research is saying. And adding in things like websearch and integrations with Slack and BlueSky. 
+
+---
+
+## System design
+
+### Concurrency
+
+Each data source runs as an independent GenServer under OTP supervision. Agents fall into three tiers:
+
+- **Global static** — always-on agents that fan out across every active market: `PolymarketAgent`, `NewsAgent` (RSS), `EconomicAgent` (FRED), `CongressAgent`.
+- **Dynamic by category** — spawned when a market in that category is subscribed, terminated when the last subscriber leaves: `GdeltAgent`, `HackerNewsAgent`.
+- **Dynamic per market** — one `SynthesisAgent` per subscribed market, registered via `{:via, Registry, {Oracle.AgentRegistry, {module, key}}}`.
+
+Polling agents share the `Oracle.Agents.Base` behaviour (poll loop + fan-out scoring); each implements `fetch/1`, `relevance_context/1`, and `poll_interval/0`. There is no Broadway pipeline — each agent owns the full signal lifecycle (fetch → embed → score → upsert).
+
+### Failover
+
+- **Let-it-crash** — agents crash on unrecoverable errors; the supervisor restarts them. Crashes are isolated by the `:one_for_one` strategy, so a failing `GdeltAgent` does not take down `EconomicAgent`.
+- **Restart intensity** — `max_restarts: 3, max_seconds: 5` prevents crash loops from masking real failures.
+- **Transient HTTP failures** — `Oracle.HTTP` (Req-based) retries 4 times with exponential backoff (1s/2s/4s) on 429/5xx; non-retryable on 4xx auth errors.
+- **Malformed data** — discarded silently (`{:ok, []}`) rather than crashing the agent.
+- **Deduplication** — signals upsert by URL via `ON CONFLICT DO NOTHING`, so a restart-then-refetch never produces duplicates.
+
+### Performance
+
+- **Batch embeddings** — agents batch all signals from a poll cycle into a single OpenAI embeddings call.
+- **pgvector IVFFlat index** on `signals.embedding` for fast similarity queries (deferred until sufficient data exists).
+- **Redis cache** (Redix) for hot reads — latest brief and top signals per market — to keep LiveView responsive without hammering Postgres.
+- **Threshold-gated synthesis** — `SynthesisAgent` runs on a 30-min timer but only generates a new brief when 5+ new signals have arrived since the last one, capping LLM cost.
+- **PubSub push to LiveView** — no client polling; new signals/briefs broadcast on `Phoenix.PubSub` and rendered immediately.
+
+### Scaling
+
+- Horizontally scaling Phoenix nodes is straightforward (LiveView is stateless given external Postgres + Redis + PubSub backplane). Polling agents would need a singleton-per-cluster strategy (`:global` registration or a leader-elected supervisor) to avoid duplicate ingestion.
+- Cost scales with **active markets × data sources**, not subscribers — adding a new subscriber to an already-watched market is free; adding a new market triggers one fan-out scoring pass per incoming signal.
+- See [docs/cost_analysis.md](./docs/cost_analysis.md) for embeddings/LLM cost projections.
+
+### Authentication
+
+Phoenix-native auth (`phx.gen.auth`). Sessions are server-rendered; user identity drives `user_subscriptions` and per-user alert thresholds.
+
+---
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Application | Elixir / OTP |
+| Web framework | Phoenix LiveView |
+| Database | Postgres + pgvector |
+| Cache | Redis (Redix) |
+| HTTP client | Req |
+| Embeddings | OpenAI `text-embedding-3-small` |
+| LLM synthesis | OpenAI / Claude |
 
 ## Data sources
 
-| Source | Agent | Poll interval | What it provides |
-|---|---|---|---|
-| News RSS feeds | `NewsAgent` | 5 min | Structured articles from AP, BBC, NPR, CNBC, etc. |
-| Reddit | `RedditAgent` | 10 min | Community sentiment, crowd-sourced signals from category-relevant subreddits |
-| FRED (Federal Reserve) | `EconomicAgent` | 1 hour | Macro indicators — CPI, unemployment, fed funds rate, Treasury yields |
-| X / Twitter | `XAgent` | 15 min | Social signal and breaking news (mocked for initial dev due to API cost) |
-| Polymarket API | `PolymarketAgent` | 2 min | Market metadata, current probabilities, price history (direct DB write, not a signal source) |
-
----
-
-## UX sketches
-
-<!-- Replace with your UX wireframes -->
-![Market list view](./docs/images/ux-market-list.png)
-
-![Market detail — brief + signal feed + probability chart](./docs/images/ux-market-detail.png)
-
----
-
-## Daily goals
-
-Project deadline: **April 15, 2026**
-
-### Week 1 — Foundation (Mar 26 – Apr 1)
-
-| Date | Goal | Hours |
+| Source | Agent | Poll interval |
 |---|---|---|
-| Mar 26 (Thu) | Finalize README, ERD, architecture diagram. Set up Elixir/Phoenix project scaffold with deps (Ecto, Redix, HTTPoison). | 3 |
-| Mar 27 (Fri) | Polymarket API integration — fetch active markets, store in `markets` table. Basic market listing LiveView page. | 4 |
-| Mar 28 (Sat) | Probability history sync — `PolymarketAgent` GenServer polling prices, writing to `probability_history`. | 3 |
-| Mar 29 (Sun) | Buffer / catch-up day. | 2 |
-| Mar 31 (Mon) | `NewsAgent` — RSS parsing, fetch from 3-4 feeds, normalize into raw signal structs. | 3 |
-| Apr 1 (Tue) | OpenAI embeddings integration — `embed_and_score/2` helper. Embed market questions on insert. Embed + score news signals at ingest. Write scored signals to `signals` table. | 4 |
-
-### Week 2 — Pipeline + Synthesis (Apr 2 – Apr 8)
-
-| Date | Goal | Hours |
-|---|---|---|
-| Apr 2 (Wed) | `RedditAgent` — OAuth flow, subreddit polling by market category, signal normalization. | 4 |
-| Apr 3 (Thu) | `EconomicAgent` — FRED API integration, series polling, change-detection (only push on new data). | 3 |
-| Apr 4 (Fri) | `XAgent` mock implementation. Verify all 4 agents run concurrently under `MarketRoom.Supervisor`. | 3 |
-| Apr 5 (Sat) | `SynthesisAgent` — timer-based trigger, SQL query for top signals, LLM prompt construction, brief generation and storage. | 4 |
-| Apr 6 (Sun) | Redis caching layer — cache latest brief and hot signals per market. Cache-aside reads from LiveView. | 3 |
-| Apr 7 (Mon) | End-to-end test: subscribe to a real market, watch agents poll, signals accumulate, brief generate. Debug the full loop. | 3 |
-| Apr 8 (Tue) | Buffer / bug fixes from end-to-end testing. | 2 |
-
-### Week 3 — UI + Polish + Presentation (Apr 9 – Apr 15)
-
-| Date | Goal | Hours |
-|---|---|---|
-| Apr 9 (Wed) | LiveView dashboard — market detail page with signal feed (live-updating via PubSub). | 4 |
-| Apr 10 (Thu) | Probability chart (time-series). Brief display panel. Wire PubSub so new briefs push to UI without refresh. | 4 |
-| Apr 11 (Fri) | User subscriptions — subscribe/unsubscribe flow, `DynamicSupervisor` spawns/terminates market rooms on demand. | 3 |
-| Apr 12 (Sat) | Alerts system — notify user when a signal above their threshold arrives. Basic auth (phx.gen.auth or simple). | 3 |
-| Apr 13 (Sun) | Polish UI, fix edge cases, improve error handling. Record demo video / capture screenshots. | 3 |
-| Apr 14 (Mon) | Write final report. Prepare presentation slides (3-10 min). System diagram with scaling characteristics. | 3 |
-| Apr 15 (Tue) | **Due date.** Final push, submit. Present in class. | 2 |
-
-**Total estimated hours: ~60**
+| Polymarket API | `PolymarketAgent` | 2 min |
+| News RSS (AP, BBC, NPR) | `NewsAgent` | 5 min |
+| GDELT (per category) | `GdeltAgent` | 15 min |
+| Hacker News (per category) | `HackerNewsAgent` | 10 min |
+| FRED (Federal Reserve) | `EconomicAgent` | 1 hr |
+| Congress.gov | `CongressAgent` | 30 min |
 
 ---
 
@@ -133,18 +146,14 @@ Project deadline: **April 15, 2026**
 ```bash
 # Prerequisites: Elixir 1.17+, Postgres 16+ with pgvector, Redis
 
-# Clone and setup
-git clone https://github.com/YOUR_USERNAME/oracle.git
-cd oracle
+git clone https://github.com/ianjrobertson/cs-452-final-project.git
+cd cs-452-final-project
 mix setup
 
-# Configure API keys in .env
 cp .env.example .env
-# Add: OPENAI_API_KEY, REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET, FRED_API_KEY
+# Add: OPENAI_API_KEY, FRED_API_KEY, CONGRESS_API_KEY
 
-# Start the server
 mix phx.server
-
 # Visit http://localhost:4000
 ```
 
@@ -152,16 +161,11 @@ mix phx.server
 
 ## Project documents
 
-- [Initial Project Summary](./project_summary.md)
-- [Agent Architecture & Data Source Design](./docs/DESIGN.md)
-- [Cost Analysis at Scale](./docs/cost_analysis.md)
-- [Progress Log](./work_log.md)
-
----
-
-## Key learnings
-
-*To be filled in as the project progresses — targeting at least 3 key learnings for the final presentation.*
+- [Implementation plan](./docs/implementation_plan.md)
+- [Architectural decision log](./docs/PROGRESS.md)
+- [Database setup](./docs/DATABASE.md)
+- [Cost analysis at scale](./docs/cost_analysis.md)
+- [Work log](./work_log.md)
 
 ---
 
