@@ -20,4 +20,5 @@
 |4/9/2026            | Fix crappy UI and a lot of bugs                          |3       |
 |4/11/2026            |Make FRED, Congress, Bluesky agents. Fix bugs                           |2       |
 |4/14/2026            |Try deploying, and update README with demo and learnings                           | 4       |
-| **Total**  |                           | **45** |
+|4/14/2026            |Deploy works, and fix some more bugs                           | 2       |
+| **Total**  |                           | **47** |
