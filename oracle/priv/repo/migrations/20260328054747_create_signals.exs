@@ -11,8 +11,5 @@ defmodule Oracle.Repo.Migrations.CreateSignals do
 
       timestamps(type: :utc_datetime, updated_at: false)
     end
-
-    create index(:signals, [:market_id])
-    create index(:signals, [:market_id, :relevance_score])
   end
 end

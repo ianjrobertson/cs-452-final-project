@@ -176,6 +176,14 @@ defmodule Oracle.Markets do
     |> Repo.exists?()
   end
 
+  def subscribed_market_ids(user_id) do
+    UserSubscription
+    |> where([s], s.user_id == ^user_id)
+    |> select([s], s.market_id)
+    |> Repo.all()
+    |> MapSet.new()
+  end
+
   def list_categories do
     Market
     |> where([m], m.active and not is_nil(m.category))

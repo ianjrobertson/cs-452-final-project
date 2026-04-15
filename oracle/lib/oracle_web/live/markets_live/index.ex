@@ -13,7 +13,7 @@ defmodule OracleWeb.MarketsLive.Index do
      socket
      |> assign(:markets, markets)
      |> assign(:categories, categories)
-     |> assign(:subscribed_ids, subscribed_ids(user_id, markets))
+     |> assign(:subscribed_ids, Markets.subscribed_market_ids(user_id))
      |> assign(:search, "")
      |> assign(:category_filter, nil)
      |> assign(:page_title, "Markets")}
@@ -150,13 +150,6 @@ defmodule OracleWeb.MarketsLive.Index do
       </p>
     </Layouts.app>
     """
-  end
-
-  defp subscribed_ids(user_id, markets) do
-    market_ids = Enum.map(markets, & &1.id)
-    market_ids
-    |> Enum.filter(&Markets.subscribed?(user_id, &1))
-    |> MapSet.new()
   end
 
   defp format_probability(p), do: "#{Float.round(p * 100, 1)}%"
