@@ -108,7 +108,6 @@ Polling agents share the `Oracle.Agents.Base` behaviour (poll loop + fan-out sco
 
 - **Batch embeddings** — agents batch all signals from a poll cycle into a single OpenAI embeddings call.
 - **pgvector IVFFlat index** on `signals.embedding` for fast similarity queries (deferred until sufficient data exists).
-- **Redis cache** (Redix) for hot reads — latest brief and top signals per market — to keep LiveView responsive without hammering Postgres.
 - **Threshold-gated synthesis** — `SynthesisAgent` runs on a 30-min timer but only generates a new brief when 5+ new signals have arrived since the last one, capping LLM cost.
 - **PubSub push to LiveView** — no client polling; new signals/briefs broadcast on `Phoenix.PubSub` and rendered immediately.
 
