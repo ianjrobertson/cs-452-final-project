@@ -11,11 +11,19 @@ defmodule Oracle.Release do
     for repo <- repos() do
       {:ok, _, _} = Ecto.Migrator.with_repo(repo, &Ecto.Migrator.run(&1, :up, all: true))
     end
+
+    seed()
   end
 
   def rollback(repo, version) do
     load_app()
     {:ok, _, _} = Ecto.Migrator.with_repo(repo, &Ecto.Migrator.run(&1, :down, to: version))
+  end
+
+  def seed do
+    load_app()
+    Application.ensure_all_started(:req)
+    {:ok, _, _} = Ecto.Migrator.with_repo(Oracle.Repo, fn _repo -> Oracle.Engine.Categories.seed() end)
   end
 
   defp repos do
