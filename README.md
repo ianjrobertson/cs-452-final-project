@@ -140,7 +140,6 @@ Phoenix-native auth (`phx.gen.auth`). Sessions are server-rendered; user identit
 | Source | Agent | Poll interval |
 |---|---|---|
 | Polymarket API | `PolymarketAgent` | 2 min |
-| News RSS (AP, BBC, NPR) | `NewsAgent` | 5 min |
 | GDELT (per category) | `GdeltAgent` | 15 min |
 | Hacker News (per category) | `HackerNewsAgent` | 10 min |
 | FRED (Federal Reserve) | `EconomicAgent` | 1 hr |
